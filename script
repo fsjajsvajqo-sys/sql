@@ -1,0 +1,14 @@
+--Creating data base and schema
+
+use Master ;
+
+Create database DataWareHouse;
+
+use DataWareHouse ;
+go
+Create schema Bronze;
+go
+Create schema silver;
+go
+Create schema gold;
+go
