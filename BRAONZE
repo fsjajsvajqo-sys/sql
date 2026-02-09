@@ -1,0 +1,119 @@
+exec bronze.load_bronze
+GO
+create or ALTER PROCEDURE bronze.load_bronze AS 
+begin
+DECLARE @START_TIME DATETIME, @END_TIME DATETIME,@BATCH_START_TIME DATETIME,@BATCH_END_TIME DATETIME;
+begin try 
+SET @BATCH_START_TIME= GETDATE();
+	Print '=======================================================================';
+	Print 'Loading Bronze Layer';
+	Print '=======================================================================';
+
+	Print '-----------------------------------------------------------------------';
+	print 'Loading CRM Tables';
+	Print '-----------------------------------------------------------------------';
+	SET @START_TIME=GETDATE();
+	Print '>>Truncating Table:Bronze.crm_cust_info';
+	truncate table Bronze.crm_cust_info;
+	print '>>Inserting Data Into : Bronze.crm_cust_info';
+	bulk insert Bronze.crm_cust_info
+	from 'C:\Users\basha\Downloads\dbc9660c89a3480fa5eb9bae464d6c07\sql-data-warehouse-project\datasets\source_crm\cust_info.csv'
+	with (
+	firstrow = 2,
+	fieldterminator = ',',
+	tablock
+	);
+		SET @END_TIME=GETDATE();
+		PRINT '>>LOAD DURATION: ' + CAST( DATEDIFF(SECOND,@START_TIME,@END_TIME) AS NVARCHAR) + ' SECONDS';
+		PRINT '>>//////////////////////////////////////////////////////////';
+		SET @START_TIME=GETDATE();
+	Print '>>Truncating Table:Bronze.crm_prd_info';
+	truncate table Bronze.crm_prd_info;
+	print '>>Inserting Data Into : Bronze.crm_prd_info';
+	bulk insert Bronze.crm_prd_info
+	from 'C:\Users\basha\Downloads\dbc9660c89a3480fa5eb9bae464d6c07\sql-data-warehouse-project\datasets\source_crm\prd_info.csv'
+	with (
+	firstrow = 2,
+	fieldterminator = ',',
+	tablock
+	);
+	SET @END_TIME=GETDATE();
+		PRINT '>>LOAD DURATION: ' + CAST( DATEDIFF(SECOND,@START_TIME,@END_TIME) AS NVARCHAR) + '  SECONDS';
+		PRINT '>>//////////////////////////////////////////////////////////';
+			SET @START_TIME=GETDATE();
+	Print '>>Truncating Table:Bronze.crm_sales_details';
+	truncate table Bronze.crm_sales_details;
+	print '>>Inserting Data Into : Bronze.crm_sales_details';
+	bulk insert Bronze.crm_sales_details
+	from 'C:\Users\basha\Downloads\dbc9660c89a3480fa5eb9bae464d6c07\sql-data-warehouse-project\datasets\source_crm\sales_details.csv'
+	with (
+	firstrow = 2,
+	fieldterminator = ',',
+	tablock
+	);
+	SET @END_TIME=GETDATE();
+		PRINT '>>LOAD DURATION: ' + CAST( DATEDIFF(SECOND,@START_TIME,@END_TIME) AS NVARCHAR) + '  SECONDS';
+		PRINT '>>//////////////////////////////////////////////////////////';
+	Print '-----------------------------------------------------------------------';
+	print 'Loading ERP Tables';
+	Print '-----------------------------------------------------------------------';
+		SET @START_TIME=GETDATE();
+	Print '>>Truncating Table:Bronze.erp_loc_a101';
+	truncate table Bronze.erp_loc_a101;
+	print '>>Inserting Data Into : Bronze.erp_loc_a101';
+	bulk insert Bronze.erp_loc_a101
+	from 'C:\Users\basha\Downloads\dbc9660c89a3480fa5eb9bae464d6c07\sql-data-warehouse-project\datasets\source_erp\LOC_A101.csv'
+	with (
+	firstrow = 2,
+	fieldterminator = ',',
+	tablock
+	);
+	SET @END_TIME=GETDATE();
+		PRINT '>>LOAD DURATION: ' + CAST( DATEDIFF(SECOND,@START_TIME,@END_TIME) AS NVARCHAR) + '  SECONDS';
+		PRINT '>>//////////////////////////////////////////////////////////';
+			SET @START_TIME=GETDATE();
+	Print '>>Truncating Table:Bronze.erp_cust_az12';
+	truncate table Bronze.erp_cust_az12;
+	print '>>Inserting Data Into : Bronze.erp_cust_az12';
+	bulk insert Bronze.erp_cust_az12
+	from 'C:\Users\basha\Downloads\dbc9660c89a3480fa5eb9bae464d6c07\sql-data-warehouse-project\datasets\source_erp\CUST_AZ12.csv'
+	with (
+	firstrow = 2,
+	fieldterminator = ',',
+	tablock
+	);
+	SET @END_TIME=GETDATE();
+		PRINT '>>LOAD DURATION: ' + CAST( DATEDIFF(SECOND,@START_TIME,@END_TIME) AS NVARCHAR) + '  SECONDS';
+		PRINT '>>//////////////////////////////////////////////////////////';
+			SET @START_TIME=GETDATE();
+	Print '>>Truncating Table:Bronze.erp_px_cat_g1v2';
+	truncate table Bronze.erp_px_cat_g1v2;
+	print '>>Inserting Data Into : Bronze.erp_px_cat_g1v2';
+	bulk insert Bronze.erp_px_cat_g1v2
+	from 'C:\Users\basha\Downloads\dbc9660c89a3480fa5eb9bae464d6c07\sql-data-warehouse-project\datasets\source_erp\PX_CAT_G1V2.csv'
+	with (
+	firstrow = 2,
+	fieldterminator = ',',
+	tablock
+	);
+	SET @END_TIME = GETDATE();
+		PRINT '>>LOAD DURATION: ' +  CAST( DATEDIFF(SECOND,@START_TIME,@END_TIME) AS NVARCHAR) + '  SECONDS';
+		PRINT '>>//////////////////////////////////////////////////////////';
+
+		SET @BATCH_END_TIME =  GETDATE();
+		PRINT '>>LOADING BRONZE LAYER IS COMPLETED';
+		PRINT '-TOTAL LOAD DURATION :  ' + CAST(DATEDIFF(SECOND,@BATCH_START_TIME, @BATCH_END_TIME) AS NVARCHAR) + '  SECONDS ' ;
+
+		PRINT '>>//////////////////////////////////////////////////////////';
+	end try 
+	begin catch 
+	Print '========================================================================'
+	Print 'ERROR OCCURED  DURING  LOADING BRONZE  LAYER '
+	Print 'ERROR Message' + Error_message();
+	Print 'ERROR Message' + CAST(Error_NUMBER() AS NVARCHAR);
+	Print 'ERROR Message' + CAST(Error_STATE() AS NVARCHAR);
+	Print '========================================================================'
+	end catch 
+END
+
+		
